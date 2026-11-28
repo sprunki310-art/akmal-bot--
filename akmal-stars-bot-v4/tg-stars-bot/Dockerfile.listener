@@ -1,0 +1,15 @@
+# Отдельный сервис для автоплатежа картой: слушает @CardXabarBot / @HUMOcardbot и шлёт суммы на /api/sms/webhook.
+# Railway: New Service → тот же репозиторий → Settings → Build → Dockerfile Path: Dockerfile.listener
+# Переменные: TG_API_ID, TG_API_HASH, TG_SESSION_STRING (scripts/make_session.py), WEBAPP_URL, SMS_WEBHOOK_SECRET.
+FROM python:3.11-slim
+
+WORKDIR /app
+
+COPY requirements-listener.txt .
+RUN pip install --no-cache-dir -r requirements-listener.txt
+
+COPY scripts/telegram_sms_listener.py scripts/telegram_sms_listener.py
+
+ENV PYTHONUNBUFFERED=1
+
+CMD ["python", "scripts/telegram_sms_listener.py"]

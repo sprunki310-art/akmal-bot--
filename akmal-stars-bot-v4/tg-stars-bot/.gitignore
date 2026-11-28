@@ -1,0 +1,8 @@
+.venv/
+.idea/
+__pycache__/
+*.pyc
+persistent_data/
+*.session
+.env
+*.db
