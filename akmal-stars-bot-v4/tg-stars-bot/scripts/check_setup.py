@@ -53,8 +53,8 @@ def check_bot():
 
 
 def check_admins():
-    if C.ADMIN_IDS:
-        report(OK, f"Админов: {len(C.ADMIN_IDS)}")
+    if C.OWNER_IDS:
+        report(OK, f"Админов: {len(C.OWNER_IDS)}")
     else:
         report(FAIL, "ADMIN_ID не задан", "Числовые Telegram ID через запятую (узнать у @userinfobot). Без них не работает админка и кнопки «Одобрить».")
 

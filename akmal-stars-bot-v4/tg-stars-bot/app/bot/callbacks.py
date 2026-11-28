@@ -3,7 +3,8 @@
 Бизнес-логика живёт в app/services — те же функции вызывают и HTTP-эндпоинты админки.
 """
 from app.bot.instance import bot
-from app.config import ADMIN_IDS, logger
+from app.config import logger
+from app.db.admins import ADMIN_IDS
 from app.services.deposits import deposit_admin_approve, deposit_admin_reject
 from app.services.game_orders import game_order_admin_complete, game_order_admin_cancel, standoff_screenshot_decide
 from app.services.moderation import admin_ban, admin_unban

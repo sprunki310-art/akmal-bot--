@@ -2279,8 +2279,6 @@
       </div>
     </div>
 
-    <!-- ══ DAILY CARDS PAGE ══ -->
-
     <!-- ══ ADMIN PAGE ══ -->
     <div class="page" id="page-admin">
       <div class="header">
@@ -2304,6 +2302,7 @@
         <div class="admin-tab" id="atab-mystery" onclick="switchAdminTab('mystery')">Тайный приз</div>
         <div class="admin-tab" id="atab-tokens" onclick="switchAdminTab('tokens')">Токены</div>
         <div class="admin-tab" id="atab-bans" onclick="switchAdminTab('bans')">Баны</div>
+        <div class="admin-tab" id="atab-admins" onclick="switchAdminTab('admins')">Админы</div>
       </div>
 
       <div id="adminTabBody">
@@ -4689,6 +4688,7 @@ function switchAdminTab(tab) {
   if (tab === 'mystery') loadAdminMystery();
   if (tab === 'tokens') loadAdminTokens();
   if (tab === 'bans') loadAdminBans();
+  if (tab === 'admins') loadAdminAdmins();
 }
 function adminEmpty(text) { return `<div class="admin-empty">${text}</div>`; }
 
@@ -5078,6 +5078,73 @@ async function showUserIps(userId, username) {
     <button class="sheet-btn" onclick="closeSheet()">Закрыть</button>`);
 }
 
+// ── Админы: список; владельцы (ADMIN_ID на сервере) назначают и снимают админов ──
+const ADMIN_ROLE_ERRORS = {
+  user_not_found: 'Пользователь не найден. По @username можно назначить только того, кто уже открывал бота — иначе укажите Telegram ID',
+  already_admin: 'Уже админ',
+  owner_only: 'Назначать админов могут только владельцы',
+  cannot_remove_owner: 'Владельца можно снять только в настройках сервера (ADMIN_ID)',
+  not_admin: 'Этот пользователь не админ',
+  invalid_input: 'Укажите Telegram ID или @username',
+};
+function loadAdminAdmins() {
+  apiFetch('/api/admin/admins').then(data => {
+    const body = document.getElementById('adminTabBody');
+    if (data.error) { body.innerHTML = adminEmpty('Нет доступа'); return; }
+    const admins = data.admins || [];
+    const rows = admins.map(a => `
+      <div class="admin-row">
+        <div class="admin-row-top">
+          <div><div class="admin-row-name">${a.username ? '@' + escapeHtml(a.username) : 'без username'} ${a.is_owner ? '· <b>Владелец</b>' : ''}</div>
+            <div class="admin-row-id">ID: ${a.user_id}${a.added_at ? ' · назначен ' + escapeHtml(a.added_at.slice(0, 16)) : ''}</div></div>
+        </div>
+        ${data.can_manage && !a.is_owner ? `<div class="admin-row-actions"><button class="admin-btn remove" onclick="adminRemoveAdmin(${a.user_id}, '${escJs(a.username || '')}')">Снять права</button></div>` : ''}
+      </div>`).join('') || adminEmpty('Админов нет');
+    const form = data.can_manage ? `
+      <div class="admin-section-title" style="margin:4px 16px 8px;">Назначить админа</div>
+      <div class="ban-form">
+        <input class="text-input" type="text" id="newAdminInput" autocapitalize="off" autocomplete="off" placeholder="Telegram ID или @username">
+        <div class="field-error" id="newAdminError"></div>
+        <button class="sheet-btn" style="margin-top:0;" onclick="adminAddAdmin()">Назначить</button>
+        <div class="admin-row-id">Админ видит админ-панель и получает заявки. Назначать и снимать админов могут только владельцы.</div>
+      </div>` : `<div class="admin-row-id" style="margin:4px 16px 8px;">Назначать админов могут только владельцы.</div>`;
+    body.innerHTML = `${form}
+      <div class="admin-section-title" style="margin:18px 16px 8px;">Админы <span>${admins.length}</span></div>
+      <div style="padding:0 16px;">${rows}</div>`;
+  }).catch(() => { document.getElementById('adminTabBody').innerHTML = adminEmpty('Ошибка сети'); });
+}
+async function adminAddAdmin() {
+  const input = document.getElementById('newAdminInput');
+  const errEl = document.getElementById('newAdminError');
+  const target = (input.value || '').trim();
+  const showErr = t => { errEl.textContent = t; errEl.classList.toggle('show', !!t); };
+  showErr('');
+  if (!target) { showErr(ADMIN_ROLE_ERRORS.invalid_input); return; }
+  const run = async () => {
+    try {
+      const data = await apiFetch('/api/admin/admins/add', { method: 'POST', body: JSON.stringify({ target }) });
+      if (data.error) { showErr(ADMIN_ROLE_ERRORS[data.error] || data.error); return; }
+      showToast('Админ назначен');
+      loadAdminAdmins();
+    } catch (e) { showToast('Ошибка сети', '#EF4444'); }
+  };
+  const msg = `Назначить ${target} админом? Он получит доступ ко всей админ-панели.`;
+  if (tg && tg.showConfirm) tg.showConfirm(msg, ok => { if (ok) run(); });
+  else if (window.confirm(msg)) run();
+}
+function adminRemoveAdmin(userId, username) {
+  const run = async () => {
+    try {
+      const data = await apiFetch('/api/admin/admins/remove', { method: 'POST', body: JSON.stringify({ user_id: userId }) });
+      if (data.error) { showToast(ADMIN_ROLE_ERRORS[data.error] || data.error, '#EF4444'); return; }
+      showToast('Права админа сняты');
+      loadAdminAdmins();
+    } catch (e) { showToast('Ошибка сети', '#EF4444'); }
+  };
+  const msg = `Снять права админа с ${username ? '@' + username : 'ID ' + userId}?`;
+  if (tg && tg.showConfirm) tg.showConfirm(msg, ok => { if (ok) run(); });
+  else if (window.confirm(msg)) run();
+}
 function loadAdminBans() {
   apiFetch('/api/admin/bans').then(data => {
     const body = document.getElementById('adminTabBody');

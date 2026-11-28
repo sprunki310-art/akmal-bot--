@@ -2,7 +2,8 @@
 
 from flask import Blueprint, jsonify, request
 
-from app.config import ADMIN_IDS
+from app.config import logger
+from app.db.admins import ADMIN_IDS, add_admin, is_owner, list_admins, remove_admin
 from app.db import (
     add_transaction,
     get_activity_feed,
@@ -28,8 +29,9 @@ from app.services.alerts import SECURITY_TITLES
 from app.services.moderation import (
     admin_ban, admin_ban_ip, admin_ban_user_ips, admin_unban, admin_unban_ip, resolve_user_id,
 )
+from app.utils.formatting import md_escape
 from app.utils.validation import finite_float
-from app.web.auth import require_admin
+from app.web.auth import require_admin, require_owner
 from app.web.security import _client_ip
 
 
@@ -276,3 +278,62 @@ def api_admin_balance_remove():
     tg_notify.send_message(target_id, msg)
 
     return jsonify({"ok": True, "balance": new_balance})
+
+
+# ==================== АДМИНЫ (назначение ролей) ====================
+
+@bp.route("/api/admin/admins")
+@require_admin
+def api_admin_admins():
+    """Список админов. can_manage — может ли текущий админ назначать/снимать (только владельцы)."""
+    return jsonify({
+        "can_manage": is_owner(request.tg_user["id"]),
+        "admins": [
+            {"user_id": uid, "username": uname, "added_by": by, "added_at": at, "is_owner": owner}
+            for uid, uname, by, at, owner in list_admins()
+        ],
+    })
+
+
+@bp.route("/api/admin/admins/add", methods=["POST"])
+@require_owner
+def api_admin_admins_add():
+    """Назначить админа по Telegram ID или @username (по username — только если человек уже заходил в бота)."""
+    data = request.get_json(force=True, silent=True) or {}
+    target = str(data.get("target") or data.get("user_id") or data.get("username") or "").strip()
+    if not target:
+        return jsonify({"error": "invalid_input"}), 400
+    target_id = resolve_user_id(target)
+    if not target_id:
+        return jsonify({"error": "user_not_found"}), 404
+    if target_id in ADMIN_IDS:
+        return jsonify({"error": "already_admin"}), 400
+    row = get_user(target_id)
+    username = row[1] if row else (target.lstrip("@") if not target.isdigit() else None)
+    me = request.tg_user
+    if not add_admin(target_id, username, me["id"]):
+        return jsonify({"error": "already_admin"}), 400
+    logger.warning(f"Назначен админ {target_id} (@{username}) владельцем {me['id']}")
+    tg_notify.send_message(target_id, "👑 Вам выданы права администратора Akmal's Stars.\n"
+                                      "Откройте магазин — появится раздел «Админ».", parse_mode=None)
+    others = [o for o in ADMIN_IDS if is_owner(o) and o != me["id"]]
+    tg_notify.notify_admins(others, f"👑 @{md_escape(me.get('username') or me['id'])} назначил админа "
+                                    f"@{md_escape(username or '—')} · 🆔 `{target_id}`")
+    return jsonify({"ok": True, "user_id": target_id, "username": username})
+
+
+@bp.route("/api/admin/admins/remove", methods=["POST"])
+@require_owner
+def api_admin_admins_remove():
+    data = request.get_json(force=True, silent=True) or {}
+    target_id = resolve_user_id(str(data.get("user_id") or data.get("target") or ""))
+    if not target_id:
+        return jsonify({"error": "user_not_found"}), 404
+    if is_owner(target_id):
+        return jsonify({"error": "cannot_remove_owner"}), 400
+    if not remove_admin(target_id):
+        return jsonify({"error": "not_admin"}), 404
+    me = request.tg_user
+    logger.warning(f"Снят админ {target_id} владельцем {me['id']}")
+    tg_notify.send_message(target_id, "ℹ️ Ваши права администратора Akmal's Stars отозваны.", parse_mode=None)
+    return jsonify({"ok": True, "user_id": target_id})

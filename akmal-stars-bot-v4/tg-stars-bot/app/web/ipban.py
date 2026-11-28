@@ -1,7 +1,7 @@
 """Блокировка по IP: проверка перед каждым запросом к API."""
 from flask import jsonify, request
 
-from app.config import ADMIN_IDS
+from app.db.admins import ADMIN_IDS
 from app.db import get_ip_ban
 from app.web.auth import get_user_from_request
 from app.web.security import _client_ip

@@ -2,7 +2,8 @@
 
 import json
 
-from app.config import ADMIN_IDS, STANDOFF_RULES_TEXT
+from app.config import STANDOFF_RULES_TEXT
+from app.db.admins import ADMIN_IDS
 from app.db import (
     add_transaction,
     create_game_order,

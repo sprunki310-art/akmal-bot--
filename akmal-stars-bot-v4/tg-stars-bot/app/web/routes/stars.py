@@ -2,7 +2,8 @@
 
 from flask import Blueprint, jsonify, request
 
-from app.config import ADMIN_IDS, logger
+from app.config import logger
+from app.db.admins import ADMIN_IDS
 from app.db import add_transaction, get_star_balance, try_deduct_star_balance, update_star_balance
 from app.integrations import notify as tg_notify
 from app.integrations.fragment import authenticate_fragment, load_fragment_token, send_stars

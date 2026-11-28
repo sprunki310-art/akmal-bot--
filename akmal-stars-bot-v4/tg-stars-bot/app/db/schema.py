@@ -224,6 +224,15 @@ def init_db():
             expires_at TEXT
         )
     ''')
+    # Админы, назначенные в админ-панели (владельцы — в переменной ADMIN_ID)
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS admins (
+            user_id INTEGER PRIMARY KEY,
+            username TEXT,
+            added_by INTEGER,
+            added_at TEXT
+        )
+    ''')
     # С каких IP пользователь пользовался приложением (поиск мультиаккаунтов, баны по IP)
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS user_ips (

@@ -2,7 +2,8 @@
 from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo, Message
 
 from app.bot.instance import bot
-from app.config import WEBAPP_URL, WELCOME_MESSAGES, ADMIN_IDS, logger
+from app.config import WEBAPP_URL, WELCOME_MESSAGES, logger
+from app.db.admins import ADMIN_IDS
 from app.db import get_user, create_user, update_username, get_user_language, is_banned
 
 

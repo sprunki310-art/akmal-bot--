@@ -4,7 +4,8 @@ import threading
 import time
 from flask import request
 
-from app.config import TRUSTED_PROXY_COUNT, ADMIN_IDS, logger
+from app.config import TRUSTED_PROXY_COUNT, logger
+from app.db.admins import ADMIN_IDS
 from app.db import add_security_event, count_security_events, is_banned
 from app.integrations import notify as tg_notify
 from app.services.alerts import _alert_last, _alert_lock, SECURITY_ALERT_COOLDOWN, SECURITY_TITLES

@@ -4,7 +4,6 @@ import sqlite3
 from flask import Blueprint, current_app, jsonify, request, send_from_directory
 
 from app.config import (
-    ADMIN_IDS,
     BRAWL_STARS_PRODUCTS,
     CARD_DEPOSIT_TTL_MINUTES,
     DB_NAME,
@@ -20,6 +19,7 @@ from app.config import (
     SUPPORT_USERNAME,
     TON_DEPOSIT_ADDRESS,
 )
+from app.db.admins import ADMIN_IDS, is_owner
 from app.db import (
     get_referral_list,
     get_referral_stats,
@@ -82,6 +82,7 @@ def api_profile():
         "currency": "сум",
         "language": lang,
         "is_admin": user_id in ADMIN_IDS,
+        "is_owner": is_owner(user_id),
         "discounts": discounts,
         "token_balance": get_token_balance(user_id),
         "token_cashback_percent": get_token_settings()["cashback_percent"],

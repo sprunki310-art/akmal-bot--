@@ -7,7 +7,8 @@ import time
 from flask import jsonify, request
 from urllib.parse import parse_qsl
 
-from app.config import ADMIN_IDS, BOT_TOKEN, INIT_DATA_MAX_AGE, logger
+from app.config import BOT_TOKEN, INIT_DATA_MAX_AGE, logger
+from app.db.admins import ADMIN_IDS, is_owner
 from app.db import create_user, get_user, is_banned, record_user_ip
 from app.web.security import security_alert, _client_ip
 
@@ -119,5 +120,20 @@ def require_admin(f):
             return jsonify({"error": "forbidden"}), 403
         request.tg_user = tg_user
         _remember_ip(tg_user["id"])
+        return f(*args, **kwargs)
+    return wrapper
+
+
+def require_owner(f):
+    """Только владельцы (ADMIN_ID в окружении): управление списком админов."""
+    from functools import wraps
+
+    @wraps(f)
+    @require_admin
+    def wrapper(*args, **kwargs):
+        if not is_owner(request.tg_user["id"]):
+            security_alert("admin_access", request.tg_user["id"], request.tg_user.get("username"),
+                           f"{request.method} {request.path} (не владелец)", ban_button=False)
+            return jsonify({"error": "owner_only"}), 403
         return f(*args, **kwargs)
     return wrapper

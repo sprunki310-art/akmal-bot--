@@ -5,7 +5,8 @@ import random
 import time
 from flask import Blueprint, jsonify, request
 
-from app.config import ADMIN_IDS, logger
+from app.config import logger
+from app.db.admins import ADMIN_IDS
 from app.db import (
     add_mystery_opening,
     add_mystery_prize,

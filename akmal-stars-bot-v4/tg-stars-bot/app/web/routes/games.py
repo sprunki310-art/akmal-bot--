@@ -4,7 +4,7 @@ import json
 import re as _re_steam
 from flask import Blueprint, jsonify, request
 
-from app.config import ADMIN_IDS
+from app.db.admins import ADMIN_IDS
 from app.db import (
     add_transaction,
     create_game_order,

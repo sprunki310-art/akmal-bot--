@@ -6,7 +6,6 @@ import sqlite3
 from flask import Blueprint, jsonify, request
 
 from app.config import (
-    ADMIN_IDS,
     CARD_DEPOSIT_TTL_MINUTES,
     DB_NAME,
     logger,
@@ -14,6 +13,7 @@ from app.config import (
     MIN_DEPOSIT,
     SMS_WEBHOOK_SECRET,
 )
+from app.db.admins import ADMIN_IDS
 from app.db import (
     add_manual_deposit,
     add_transaction,

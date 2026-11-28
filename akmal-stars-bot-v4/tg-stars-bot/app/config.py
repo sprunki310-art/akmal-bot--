@@ -103,7 +103,9 @@ TRUSTED_PROXY_COUNT = int(os.getenv('TRUSTED_PROXY_COUNT', '1'))
 # Кому пишет пользователь по кнопке «Связаться с администратором» (username без @). Если админов несколько — через запятую,
 # в ссылку идёт первый. Старое имя переменной NFT_ADMIN_USERNAME тоже читается.
 SUPPORT_USERNAME = ([u.strip().lstrip('@') for u in os.getenv('SUPPORT_USERNAME', os.getenv('NFT_ADMIN_USERNAME', 'akmal_adm')).split(',') if u.strip()] or ['akmal_adm'])[0]
-ADMIN_IDS = [int(i.strip()) for i in ADMIN_ID.split(',') if i.strip().isdigit()]
+# Владельцы: только они назначают/снимают админов в панели. Полный список админов (владельцы +
+# назначенные) — app.db.admins.ADMIN_IDS.
+OWNER_IDS = [int(i.strip()) for i in ADMIN_ID.split(',') if i.strip().isdigit()]
 
 # URL мини-аппа (Telegram WebApp), который открывается из бота
 WEBAPP_URL = os.getenv("WEBAPP_URL", "")
@@ -146,7 +148,7 @@ FRAGMENT_MNEMONICS = os.getenv("FRAGMENT_MNEMONICS")
 if not BOT_TOKEN:
     logger.error("❌ BOT_TOKEN не найден в переменных окружения.")
 
-if not ADMIN_IDS:
+if not OWNER_IDS:
     logger.warning("⚠️ ADMIN_ID не задан (или пуст) — админ-панель и кнопки модерации будут недоступны.")
 
 if not WEBAPP_URL:

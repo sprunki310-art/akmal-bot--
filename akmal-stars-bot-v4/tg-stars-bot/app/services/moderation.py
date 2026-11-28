@@ -1,7 +1,7 @@
 """Блокировки пользователей и IP-адресов (используют и Mini App, и кнопки в Telegram)."""
 import ipaddress
 
-from app.config import ADMIN_IDS
+from app.db.admins import ADMIN_IDS
 from app.db import (
     add_security_event, ban_ip, ban_user, find_user_id_by_username, get_user_ips,
     is_banned, normalize_ip, unban_ip, unban_user,

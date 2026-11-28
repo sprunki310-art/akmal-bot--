@@ -4,7 +4,7 @@ import re
 import threading
 import time
 
-from app.config import ADMIN_IDS
+from app.db.admins import ADMIN_IDS
 from app.integrations import notify as tg_notify
 from app.utils.formatting import md_escape
 
