@@ -57,9 +57,6 @@ def setup_db():
     ])
     init_db()
     if not has_users():
-        import app.db.schema as schema
-        schema.init_db()
-    if not has_users():
         raise RuntimeError("Таблица users так и не создана")
     logger.info(f"БД готова: {app.config.DB_NAME}")
 

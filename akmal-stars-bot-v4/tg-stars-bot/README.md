@@ -8,7 +8,7 @@
 
 ```bash
 pip install -r requirements.txt
-cp .env .env              # заполните BOT_TOKEN, ADMIN_ID, WEBAPP_URL
+cp .env.example .env            # заполните BOT_TOKEN, ADMIN_ID, WEBAPP_URL
 python scripts/check_setup.py     # покажет, что не заполнено и почему не работают пополнение / Fragment
 python main.py                    # бот + Mini App
 python -m unittest discover -s tests -v

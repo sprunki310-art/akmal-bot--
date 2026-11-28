@@ -129,4 +129,6 @@ from app.db.connection import _conn  # noqa: F401  (используется м�
 
 
 def init_db():
-    return None
+    """Создаёт таблицы и применяет миграции (идемпотентно)."""
+    from app.db.schema import init_db as _schema_init
+    return _schema_init()

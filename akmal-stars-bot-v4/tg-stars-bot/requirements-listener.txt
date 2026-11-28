@@ -1,4 +1,4 @@
-telethon
-requests
-python-dotenv
-python-socks[asyncio]
+telethon~=1.46
+requests~=2.34
+python-dotenv~=1.2
+python-socks[asyncio]~=3.2
