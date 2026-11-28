@@ -2943,7 +2943,9 @@ const GAME_STATUS_META = {
   cancelled: { label: 'Отменён', cls: 'reject' },
 };
 function escJs(s) {
-  return String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+  // Результат вставляется в onclick="...": кавычки и <>& кодируем как \xNN, чтобы нельзя было выйти из атрибута
+  return String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/'/g, "\\'")
+    .replace(/"/g, '\\x22').replace(/</g, '\\x3c').replace(/>/g, '\\x3e').replace(/&/g, '\\x26');
 }
 
 // ── Карточки заказов: клик по призу открывает деталку, кнопки действий внутри
@@ -4891,7 +4893,7 @@ function openAdminBalanceSheet(userId, username, action) {
   const isAdd = action === 'add';
   showSheet(`
     <div class="sheet-title">${isAdd ? 'Пополнить баланс' : 'Списать баланс'}</div>
-    <div class="sheet-sub">Пользователь @${username} (ID: ${userId})</div>
+    <div class="sheet-sub">Пользователь @${escapeHtml(username)} (ID: ${userId})</div>
     <div class="field-label">Сумма (сум)</div>
     <input class="text-input" type="number" id="adminAmountInput" placeholder="Например, 50000">
     <div class="field-error" id="adminBalanceError"></div>
@@ -5176,7 +5178,7 @@ function loadAdminDeposits() {
       html += '<div style="padding:0 16px;">' + cardData.deposits.map(d => `
         <div class="admin-row">
           <div class="admin-row-top">
-            <div><div class="admin-row-name">@${d.username}</div><div class="admin-row-id">${d.card_label} · до ${d.expires_at.slice(11,16)}</div></div>
+            <div><div class="admin-row-name">@${escapeHtml(d.username)}</div><div class="admin-row-id">${escapeHtml(d.card_label)} · до ${d.expires_at.slice(11,16)}</div></div>
             <div class="admin-row-balance">${fmtNum(d.exact_amount)} сум</div>
           </div>
           <div class="admin-row-actions">
@@ -5191,7 +5193,7 @@ function loadAdminDeposits() {
       html += '<div style="padding:0 16px;">' + manualData.deposits.map(d => `
         <div class="admin-row">
           <div class="admin-row-top">
-            <div><div class="admin-row-name">@${d.username}</div><div class="admin-row-id">ID: ${d.user_id} · ${d.created_at}</div></div>
+            <div><div class="admin-row-name">@${escapeHtml(d.username)}</div><div class="admin-row-id">ID: ${d.user_id} · ${escapeHtml(d.created_at)}</div></div>
             <div class="admin-row-balance">${fmtNum(d.amount)} сум</div>
           </div>
           <img class="admin-dep-photo" src="data:image/jpeg;base64,${d.photo}" onclick="openZoom('data:image/jpeg;base64,${d.photo}')">
@@ -5254,12 +5256,12 @@ function renderAdminGameOrder(o) {
         : k === 'skin_name' ? 'Скин' : k === 'skin_price' ? 'Цена скина'
         : k === 'usd' ? 'Сумма пополнения' : k === 'rate' ? 'Курс' : k;
       const val = k === 'skin_price' ? `${fmtNum(v)} SC` : k === 'usd' ? `$${v}` : k === 'rate' ? `$1 — ${fmtNum(v)} сум` : v;
-      return `<div class="admin-row-id">${label}: <b>${val}</b></div>`;
+      return `<div class="admin-row-id">${escapeHtml(label)}: <b>${escapeHtml(val)}</b></div>`;
     }).join('');
 
   const header = `
     <div class="admin-row-top">
-      <div><div class="admin-row-name">${meta.icon} @${o.username} · ${meta.label}</div><div class="admin-row-id">ID: ${o.user_id} · ${o.product_name}</div>${extraLines}</div>
+      <div><div class="admin-row-name">${meta.icon} @${escapeHtml(o.username)} · ${meta.label}</div><div class="admin-row-id">ID: ${o.user_id} · ${escapeHtml(o.product_name)}</div>${extraLines}</div>
       <div class="admin-row-balance">${fmtNum(o.price)} сум</div>
     </div>`;
 
@@ -5655,7 +5657,7 @@ function renderAdminCardPrizeRow(p) {
     <div class="cp-row" id="cpRow_${p.id}">
       <div class="cp-row-dot ${meta.dot}"></div>
       <div class="cp-row-main">
-        <div class="cp-row-label">${p.label}</div>
+        <div class="cp-row-label">${escapeHtml(p.label)}</div>
         <div class="cp-row-sub">${meta.label}${sub ? ' · ' + sub : ''}</div>
         <div class="cp-row-chance" id="cpChance_${p.id}">${cpChanceText(p.weight)}</div>
       </div>
@@ -5912,7 +5914,8 @@ function loadAdminPricing() {
       if (!products.length) return;
       html += `<div class="field-label" style="margin-top:16px;">${PRICING_CATEGORY_META[key]}</div>`;
       products.forEach(p => {
-        html += renderPriceRow(`${p.icon || ''} ${p.name}`, p.price, 'savePriceProduct', p.id, p.old_price);
+        const ic = (typeof p.icon === 'string' && p.icon.startsWith('/')) ? `<img src="${escapeHtml(p.icon)}" alt="" style="width:22px;height:22px;object-fit:contain;vertical-align:middle;margin-right:6px;">` : escapeHtml(p.icon || '');
+        html += renderPriceRow(`${ic} ${escapeHtml(p.name)}`, p.price, 'savePriceProduct', p.id, p.old_price);
       });
     });
 

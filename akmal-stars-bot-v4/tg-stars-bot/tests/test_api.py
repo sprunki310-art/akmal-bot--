@@ -19,7 +19,7 @@ sys.path.insert(0, ROOT)
 
 _TMP = tempfile.mkdtemp()
 os.environ.update(
-    BOT_TOKEN="123456:TESTTOKEN", ADMIN_ID="1001", DB_PATH=os.path.join(_TMP, "test.db"),
+    BOT_TOKEN="123456:TESTTOKEN", ADMIN_ID="1001", TRUSTED_PROXY_COUNT="1", DB_PATH=os.path.join(_TMP, "test.db"),
     WEBAPP_URL="https://example.test", SMS_WEBHOOK_SECRET="test-secret",
 )
 
