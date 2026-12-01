@@ -2,7 +2,6 @@
 
 from app.web.routes.admin_finance import bp as admin_finance_bp
 from app.web.routes.admin_games import bp as admin_games_bp
-from app.web.routes.admin_import import bp as admin_import_bp
 from app.web.routes.admin_pricing import bp as admin_pricing_bp
 from app.web.routes.admin_users import bp as admin_users_bp
 from app.web.routes.broadcast import bp as broadcast_bp
@@ -18,7 +17,6 @@ from app.web.routes.tokens import bp as tokens_bp
 def register_blueprints(app):
     app.register_blueprint(admin_finance_bp)
     app.register_blueprint(admin_games_bp)
-    app.register_blueprint(admin_import_bp)
     app.register_blueprint(admin_pricing_bp)
     app.register_blueprint(admin_users_bp)
     app.register_blueprint(broadcast_bp)
