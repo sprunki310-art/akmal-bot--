@@ -1,0 +1,394 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   НОВОГОДНЯЯ ТЕМА — только внешний вид.
+   Включается атрибутом html[data-ny] (флаг NY_THEME в index.html). Без атрибута
+   ни одно правило этого файла не применяется — сайт выглядит как раньше.
+   Эффекты движения выключаются html[data-ny-fx="off"] (кнопка в профиле)
+   и автоматически при prefers-reduced-motion.
+   Все украшения: pointer-events:none, анимации только transform/opacity.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1. Палитра: зимняя ночь (тёмная тема) ───────────────────────────────── */
+html[data-ny] {
+  --ny-night:#06112B; --ny-night2:#0B1D47; --ny-night3:#122A61;
+  --ny-red:#E23B4A; --ny-red2:#A3142A;
+  --ny-gold:#EBC56F; --ny-gold2:#B98A2F; --ny-gold-rgb:235,197,111;
+  --ny-pine:#13805E; --ny-pine2:#0A4E3A;
+  --ny-snow:#F4F8FF; --ny-snow-rgb:244,248,255;
+  --ny-glass:linear-gradient(160deg, rgba(255,255,255,0.11), rgba(255,255,255,0.03) 55%, rgba(255,255,255,0.06));
+  --ny-glass-solid:#0E2152;
+  --ny-frame:rgba(var(--ny-gold-rgb),0.42);
+  --ny-glow:0 0 0 1px rgba(var(--ny-gold-rgb),0.06) inset, 0 10px 28px rgba(0,0,0,0.38), 0 0 22px rgba(var(--ny-gold-rgb),0.10);
+  --ny-accent:var(--ny-red); --ny-accent-rgb:226,59,74;
+  --ny-price:var(--ny-gold);
+  --ny-bg:radial-gradient(120% 70% at 50% -10%, #1A3A85 0%, rgba(26,58,133,0) 60%),
+          radial-gradient(90% 50% at 100% 100%, rgba(19,128,94,0.20), rgba(19,128,94,0) 70%),
+          linear-gradient(180deg, #0A1B45 0%, #06112B 55%, #040B1E 100%);
+
+  color-scheme: dark;
+  --void:#06112B; --bg:#06112B; --bg-rgb:6,17,43; --bg2:#0E2152; --bg3:#142A60; --ink:#06112B;
+  --m-page:#06112B; --m-surface:#0E2152; --m-surface2:#132960; --m-surface3:#19336F;
+  --m-text:#F4F7FF; --m-muted:#B7C3E6; --m-faint:#8794C2; --m-hint:#6877A8;
+  --m-line:rgba(var(--ny-gold-rgb),0.16); --m-line2:rgba(var(--ny-gold-rgb),0.30); --m-line3:rgba(255,255,255,0.12);
+  --m-accent-tint:rgba(226,59,74,0.18); --m-accent-tint2:rgba(226,59,74,0.10);
+  --m-toast-bg:#0E2152; --m-toast-text:#FFFFFF;
+  --m-zoom:rgba(4,10,28,0.96); --m-scrim:rgba(2,7,22,0.68);
+  --text:#F4F7FF; --text2:#B7C3E6; --text3:#8794C2;
+  --border:rgba(var(--ny-gold-rgb),0.14); --glass-border:rgba(var(--ny-gold-rgb),0.22);
+  --gold:var(--ny-gold); --gold2:var(--ny-gold2); --gold-rgb:235,197,111; --gold2-rgb:185,138,47;
+  --stars:var(--ny-gold); --premium:#B9A2FF; --rose:var(--ny-red);
+  --green:#3DDC97; --red:#FF6B7A;
+  --icon-tint: brightness(0) invert(1);
+  --c-info:#7DB4FF;    --c-info-bg:rgba(80,140,255,0.16);   --c-info-line:rgba(125,180,255,0.35);
+  --c-success:#3DDC97; --c-success-bg:rgba(19,128,94,0.24); --c-success-line:rgba(61,220,151,0.38);
+  --c-warn:#F5C451;    --c-warn-bg:rgba(235,197,111,0.15);  --c-warn-line:rgba(245,196,81,0.40);
+  --c-danger:#FF7A86;  --c-danger-bg:rgba(226,59,74,0.18);  --c-danger-line:rgba(255,122,134,0.40);
+  --c-premium:#C4B1FF; --c-premium-bg:rgba(124,92,255,0.22); --c-premium-line:rgba(196,177,255,0.55);
+  --c-stars:var(--ny-gold); --c-stars-bg:rgba(235,197,111,0.16);
+  --c-token:#5FE0C8;   --c-token-bg:rgba(45,212,191,0.16);
+}
+
+/* ── 1b. Светлая тема Telegram: морозное утро ─────────────────────────────── */
+html[data-ny]:not([data-theme="dark"]) {
+  color-scheme: light;
+  --ny-snow:#FFFFFF; --ny-snow-rgb:255,255,255;
+  --ny-glass:linear-gradient(160deg, rgba(255,255,255,0.96), rgba(240,246,255,0.90));
+  --ny-glass-solid:#FFFFFF;
+  --ny-frame:rgba(185,138,47,0.45);
+  --ny-glow:0 0 0 1px rgba(255,255,255,0.7) inset, 0 8px 22px rgba(18,42,97,0.12), 0 0 18px rgba(var(--ny-gold-rgb),0.16);
+  --ny-red:#C81E36; --ny-accent-rgb:200,30,54; --ny-price:#9A6A12;
+  --ny-bg:radial-gradient(120% 60% at 50% -10%, #CFE0FA 0%, rgba(207,224,250,0) 60%),
+          linear-gradient(180deg, #EAF1FC 0%, #F4F8FF 60%, #EEF4FD 100%);
+  --void:#EEF4FD; --bg:#EEF4FD; --bg-rgb:238,244,253; --bg2:#FFFFFF; --bg3:#E6EEFA; --ink:#FFFFFF;
+  --m-page:#EEF4FD; --m-surface:#FFFFFF; --m-surface2:#F2F6FD; --m-surface3:#E6EEFA;
+  --m-text:#0B1A3C; --m-muted:#46577F; --m-faint:#7684A6; --m-hint:#9AA6C2;
+  --m-line:rgba(18,42,97,0.12); --m-line2:rgba(185,138,47,0.40); --m-line3:rgba(18,42,97,0.14);
+  --m-accent-tint:rgba(200,30,54,0.08); --m-accent-tint2:rgba(200,30,54,0.05);
+  --m-toast-bg:#0B1D47; --m-scrim:rgba(6,17,43,0.40); --m-zoom:rgba(255,255,255,0.96);
+  --text:#0B1A3C; --text2:#46577F; --text3:#7684A6;
+  --border:rgba(18,42,97,0.10); --glass-border:rgba(185,138,47,0.30);
+  --green:#13805E; --red:#C81E36;
+  --icon-tint: brightness(0) saturate(100%) invert(10%) sepia(35%) saturate(2400%) hue-rotate(205deg);
+  --c-info:#1F5FD0;    --c-info-bg:#E8F0FF;   --c-info-line:rgba(31,95,208,0.28);
+  --c-success:#0F7A57; --c-success-bg:#E3F5EE; --c-success-line:rgba(15,122,87,0.30);
+  --c-warn:#9A6A12;    --c-warn-bg:#FFF4DA;   --c-warn-line:rgba(154,106,18,0.32);
+  --c-danger:#C81E36;  --c-danger-bg:#FDE9EC; --c-danger-line:rgba(200,30,54,0.30);
+  --c-premium:#6A3FE0; --c-premium-bg:#F0EAFF; --c-premium-line:rgba(106,63,224,0.40);
+  --c-stars:#9A6A12;   --c-stars-bg:#FFF4D8;
+}
+
+/* ── 2. Фон и слои ────────────────────────────────────────────────────────── */
+html[data-ny], html[data-ny] body { background:var(--m-page) !important; }
+html[data-ny] body::before {
+  content:''; position:fixed; inset:0; z-index:0; pointer-events:none; background:var(--ny-bg);
+}
+html[data-ny] .app { background:transparent !important; }
+.ny-layer { position:fixed; inset:0; pointer-events:none; }
+#nySnow { z-index:0; width:100%; height:100%; }
+#nyFx { z-index:7000; width:100%; height:100%; }
+#nySparks { z-index:7001; overflow:hidden; }
+
+/* ── 3. Шапка: стекло, сосульки, гирлянда, шапка Деда Мороза на логотипе ── */
+html[data-ny] .header {
+  background:linear-gradient(180deg, rgba(var(--bg-rgb),0.94), rgba(var(--bg-rgb),0.80)) !important;
+  -webkit-backdrop-filter:blur(12px) saturate(1.2); backdrop-filter:blur(12px) saturate(1.2);
+  border-bottom:1px solid rgba(var(--ny-gold-rgb),0.35) !important;
+  padding-top:calc(18px + env(safe-area-inset-top, 0px)) !important;
+  margin-bottom:22px;
+}
+html[data-ny] .header::after {
+  content:''; position:absolute; left:0; right:0; top:100%; height:16px; pointer-events:none; opacity:0.9;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 16'%3E%3Cpath d='M0 0H120V3H112L109.5 13L107 3H96L94.5 9L93 3H80L77.5 15L75 3H62L60.5 8L59 3H46L43.5 12L41 3H28L26.5 9L25 3H12L9.5 14L7 3H0Z' fill='%23E8F1FF' fill-opacity='.92'/%3E%3C/svg%3E") repeat-x 0 0 / 120px 16px;
+}
+html[data-ny] .logo { position:relative; }
+html[data-ny] .logo-mark {
+  border:1.5px solid rgba(var(--ny-gold-rgb),0.75) !important;
+  box-shadow:0 0 0 3px rgba(var(--ny-gold-rgb),0.12), 0 0 16px rgba(var(--ny-gold-rgb),0.30) !important;
+}
+html[data-ny] .logo-name { letter-spacing:0.1px; }
+html[data-ny] .logo-tagline { color:var(--ny-price) !important; }
+.ny-hat { position:absolute; left:-9px; top:-15px; width:34px; height:30px; pointer-events:none; transform:rotate(-20deg); z-index:2;
+  filter:drop-shadow(0 2px 2px rgba(0,0,0,0.35)); }
+
+/* гирлянда (строится из JS) */
+.ny-garland { position:absolute; left:0; right:0; height:22px; pointer-events:none; z-index:3; overflow:visible; }
+.header > .ny-garland { top:calc(100% - 4px); }
+.ny-garland svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+.ny-garland .ny-wire { fill:none; stroke:rgba(10,40,30,0.85); stroke-width:1.4; }
+html[data-ny]:not([data-theme="dark"]) .ny-garland .ny-wire { stroke:rgba(10,60,40,0.55); }
+.ny-bulb {
+  position:absolute; width:7px; height:10px; margin-left:-3.5px; border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
+  background:var(--c); box-shadow:0 0 8px 2px var(--c); transform-origin:50% 0;
+  animation:nyTwinkle 2.4s ease-in-out infinite; animation-delay:var(--d);
+}
+.ny-bulb::before { content:''; position:absolute; left:1.5px; top:-3px; width:4px; height:4px; border-radius:1px; background:#2B3B33; }
+@keyframes nyTwinkle { 0%,100% { opacity:1; } 45% { opacity:0.28; } 60% { opacity:0.9; } }
+
+/* ── 4. Новогодний блок на главной: ёлка, отсчёт ─────────────────────────── */
+.ny-hero {
+  position:relative; margin:4px 16px 18px; padding:26px 18px 16px; min-height:168px; border-radius:24px; overflow:hidden;
+  background:radial-gradient(90% 120% at 85% 100%, rgba(19,128,94,0.35), rgba(19,128,94,0) 60%),
+             linear-gradient(150deg, #13307A 0%, #0B1D47 55%, #081536 100%);
+  border:1px solid rgba(var(--ny-gold-rgb),0.55);
+  box-shadow:0 14px 34px rgba(3,10,30,0.45), 0 0 26px rgba(var(--ny-gold-rgb),0.14), inset 0 1px 0 rgba(255,255,255,0.12);
+  color:#F4F7FF; isolation:isolate;
+}
+.ny-hero::before { /* сугроб снизу */
+  content:''; position:absolute; left:-4%; right:-4%; bottom:-1px; height:30px; pointer-events:none; z-index:1;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 30' preserveAspectRatio='none'%3E%3Cpath d='M0 30V16C30 6 60 8 90 15S150 26 190 16 260 2 300 10 370 24 400 12V30Z' fill='%23F4F8FF'/%3E%3Cpath d='M0 30V22C40 14 80 18 120 23S200 28 240 21 330 14 400 22V30Z' fill='%23DCE8FB'/%3E%3C/svg%3E") no-repeat 0 100% / 100% 100%;
+}
+.ny-hero-text { position:relative; z-index:2; max-width:62%; }
+.ny-hero-kicker { font-size:11px; font-weight:800; letter-spacing:0.14em; text-transform:uppercase; color:var(--ny-gold); }
+.ny-hero-title { font-family:Georgia, 'Times New Roman', serif; font-size:22px; font-weight:700; line-height:1.15; margin:6px 0 12px; color:#FFFFFF; }
+.ny-countdown { display:flex; gap:6px; }
+.ny-countdown > div {
+  min-width:44px; padding:7px 4px 5px; border-radius:12px; text-align:center;
+  background:linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,255,255,0.05));
+  border:1px solid rgba(var(--ny-gold-rgb),0.45);
+}
+.ny-countdown b { display:block; font-size:19px; font-weight:800; font-variant-numeric:tabular-nums; color:#FFFFFF; line-height:1.1; }
+.ny-countdown span { display:block; font-size:9.5px; font-weight:700; letter-spacing:0.04em; text-transform:uppercase; color:rgba(244,247,255,0.72); margin-top:2px; }
+.ny-tree { position:absolute; right:6px; bottom:4px; width:132px; height:162px; z-index:1; pointer-events:none; }
+.ny-tree .tw { animation:nyTwinkle 2.6s ease-in-out infinite; }
+.ny-tree .tw.d1 { animation-delay:-.6s; } .ny-tree .tw.d2 { animation-delay:-1.2s; } .ny-tree .tw.d3 { animation-delay:-1.9s; }
+.ny-tree .ny-star { transform-origin:66px 14px; animation:nyStarPulse 3s ease-in-out infinite; }
+@keyframes nyStarPulse { 0%,100% { transform:scale(1); opacity:1; } 50% { transform:scale(1.12); opacity:0.85; } }
+.ny-sprig { position:absolute; width:70px; height:44px; pointer-events:none; z-index:1; opacity:0.95; }
+.ny-sprig.tl { left:-12px; top:-14px; width:58px; height:36px; transform:rotate(8deg); }
+
+/* ── 5. Карточки: морозное стекло, золотая рамка, снег сверху ───────────── */
+html[data-ny] .balance-card, html[data-ny] .widget-card, html[data-ny] .svc-card, html[data-ny] .pop-card,
+html[data-ny] .prod-card, html[data-ny] .game-card, html[data-ny] .tier-card, html[data-ny] .profile-header,
+html[data-ny] .profile-action, html[data-ny] .ref-stat, html[data-ny] .order-card, html[data-ny] .game-order-card,
+html[data-ny] .token-card, html[data-ny] .star-balance-card, html[data-ny] .gift-box, html[data-ny] .safe-strip,
+html[data-ny] .steam-summary, html[data-ny] .prize-card {
+  background:var(--ny-glass), var(--ny-glass-solid) !important;
+  border:1px solid var(--ny-frame) !important;
+  box-shadow:var(--ny-glow) !important;
+}
+html[data-ny] .balance-card, html[data-ny] .widget-card { border-radius:24px !important; overflow:visible !important; }
+html[data-ny] .balance-card {
+  background:radial-gradient(80% 90% at 100% 0%, rgba(var(--ny-gold-rgb),0.22), rgba(var(--ny-gold-rgb),0) 60%),
+             radial-gradient(70% 80% at 0% 100%, rgba(226,59,74,0.20), rgba(226,59,74,0) 60%),
+             var(--ny-glass), var(--ny-glass-solid) !important;
+  border-color:rgba(var(--ny-gold-rgb),0.6) !important;
+}
+html[data-ny] .balance-amount { color:var(--m-text) !important; }
+html[data-ny] .balance-user { color:var(--ny-price) !important; }
+
+/* снежная шапка на карточках */
+html[data-ny] .balance-card::before, html[data-ny] .widget-card::before, html[data-ny] .svc-card::before,
+html[data-ny] .pop-card::before, html[data-ny] .prod-card::before, html[data-ny] .game-card::before,
+html[data-ny] .tier-card::before, html[data-ny] .profile-header::before, html[data-ny] .token-card::before {
+  content:'' !important; display:block !important; position:absolute !important; z-index:2 !important; pointer-events:none;
+  left:10px !important; right:10px !important; top:-6px !important; bottom:auto !important; height:12px !important; width:auto !important;
+  border-radius:0 !important; opacity:1 !important; transform:none !important; animation:none !important;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath d='M0 9C6 3 14 2 22 5S36 1 46 4 60 0 72 4 86 2 96 5 112 0 124 4 138 1 150 5 164 1 176 4 192 2 200 8V10C190 13 180 9 170 12S150 14 140 11 120 14 108 11 88 14 76 11 56 14 44 11 24 14 12 11 2 13 0 12Z' fill='%23F4F8FF'/%3E%3C/svg%3E") no-repeat 0 0 / 100% 100%;
+  filter:drop-shadow(0 1px 1px rgba(10,30,80,0.25)) !important;
+}
+html[data-ny] .balance-card::after { display:none !important; }
+html[data-ny] .svc-card, html[data-ny] .pop-card, html[data-ny] .prod-card, html[data-ny] .game-card,
+html[data-ny] .tier-card, html[data-ny] .profile-header, html[data-ny] .token-card { position:relative; overflow:visible !important; }
+html[data-ny] .svc-new { z-index:3; background:var(--ny-pine) !important; border:1px solid rgba(var(--ny-gold-rgb),0.6); }
+html[data-ny] .popular-grid { padding-top:8px !important; }
+
+/* иконка категории: звезда / подарок / корона */
+html[data-ny] [data-ny-cat]::after {
+  content:''; position:absolute; z-index:3; pointer-events:none; top:8px; right:8px; width:22px; height:22px; border-radius:50%;
+  background:var(--ny-icon) no-repeat 50% 50% / 13px 13px, radial-gradient(circle at 35% 30%, #FFE7A8, #D9A845 60%, #9C6D1E);
+  box-shadow:0 0 0 1px rgba(255,255,255,0.35) inset, 0 2px 6px rgba(0,0,0,0.35), 0 0 10px rgba(var(--ny-gold-rgb),0.45);
+}
+html[data-ny] [data-ny-cat="star"]  { --ny-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.5l2.9 6.1 6.6.8-4.9 4.5 1.3 6.6L12 17.2 6.1 20.5l1.3-6.6L2.5 9.4l6.6-.8z' fill='%235A3A06'/%3E%3C/svg%3E"); }
+html[data-ny] [data-ny-cat="gift"]  { --ny-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235A3A06' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='9' width='18' height='12' rx='1.5'/%3E%3Cpath d='M12 9v12M3 13h18M12 9C10 4 6 4 6 7s4 2 6 2zM12 9c2-5 6-5 6-2s-4 2-6 2z'/%3E%3C/svg%3E"); }
+html[data-ny] [data-ny-cat="crown"] { --ny-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z' fill='%235A3A06'/%3E%3C/svg%3E"); }
+html[data-ny] .svc-card[data-ny-cat]::after { top:10px; right:10px; }
+
+/* нажатие: лёгкое увеличение */
+html[data-ny] .svc-card, html[data-ny] .pop-card, html[data-ny] .prod-card, html[data-ny] .game-card, html[data-ny] .tier-card {
+  transition:transform .22s cubic-bezier(.2,.9,.3,1.4), box-shadow .2s ease, border-color .2s ease !important;
+}
+html[data-ny] .svc-card:active, html[data-ny] .pop-card:active, html[data-ny] .prod-card:active,
+html[data-ny] .game-card:active, html[data-ny] .tier-card:active {
+  transform:scale(1.035) !important; border-color:rgba(var(--ny-gold-rgb),0.95) !important;
+  box-shadow:var(--ny-glow), 0 0 26px rgba(var(--ny-gold-rgb),0.35) !important;
+}
+html[data-ny] .tier-card.active { border-color:var(--ny-gold) !important; box-shadow:var(--ny-glow), 0 0 0 2px rgba(var(--ny-gold-rgb),0.45) !important; }
+
+/* цены — золотом */
+html[data-ny] .pop-price, html[data-ny] .game-card-price, html[data-ny] .prod-card-price, html[data-ny] .tier-price,
+html[data-ny] .rate-value, html[data-ny] .field-hint b, html[data-ny] .gift-box-text b, html[data-ny] .steam-total b,
+html[data-ny] .steam-sum-row.total .steam-sum-val, html[data-ny] .profile-balance-val, html[data-ny] .ref-stat-val,
+html[data-ny] .token-card-value { color:var(--ny-price) !important; }
+html[data-ny] .section-label { color:var(--m-text) !important; display:flex !important; align-items:center; gap:8px; }
+html[data-ny] .section-label::before {
+  content:''; flex:0 0 14px; height:14px; pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23EBC56F' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M12 2l-2.5 2.5M12 2l2.5 2.5M12 22l-2.5-2.5M12 22l2.5-2.5'/%3E%3C/svg%3E") no-repeat 50% 50% / contain;
+}
+
+/* ── 6. Кнопки покупки: праздничный красный, золото, блик ────────────────── */
+html[data-ny] .sheet-btn:not(.secondary):not(.ghost), html[data-ny] .prod-card-btn, html[data-ny] .token-card-btn,
+html[data-ny] .star-balance-btn {
+  position:relative; overflow:hidden; isolation:isolate;
+  background:linear-gradient(180deg, #F0505E 0%, var(--ny-red) 45%, var(--ny-red2) 100%) !important;
+  color:#FFFFFF !important; border:1px solid rgba(var(--ny-gold-rgb),0.75) !important;
+  box-shadow:0 0 0 1px rgba(255,255,255,0.12) inset, 0 6px 18px rgba(163,20,42,0.40), 0 0 14px rgba(var(--ny-gold-rgb),0.20) !important;
+}
+html[data-ny] .topup-btn {
+  position:relative; overflow:hidden; isolation:isolate;
+  background:linear-gradient(180deg, #FFE5A3 0%, var(--ny-gold) 45%, var(--ny-gold2) 100%) !important;
+  color:#2A1B00 !important; border:1px solid rgba(255,240,200,0.8) !important;
+  box-shadow:0 6px 18px rgba(185,138,47,0.35), 0 0 16px rgba(var(--ny-gold-rgb),0.30) !important;
+}
+html[data-ny] .balance-secondary-btn, html[data-ny] .sheet-btn.secondary, html[data-ny] .sheet-btn.ghost {
+  background:rgba(255,255,255,0.06) !important; color:var(--m-text) !important;
+  border:1px solid rgba(var(--ny-gold-rgb),0.45) !important; box-shadow:none !important;
+}
+html[data-ny]:not([data-theme="dark"]) .balance-secondary-btn, html[data-ny]:not([data-theme="dark"]) .sheet-btn.secondary,
+html[data-ny]:not([data-theme="dark"]) .sheet-btn.ghost { background:rgba(18,42,97,0.04) !important; }
+html[data-ny] .sheet-btn:not(.secondary):not(.ghost)::after, html[data-ny] .prod-card-btn::after,
+html[data-ny] .token-card-btn::after, html[data-ny] .star-balance-btn::after, html[data-ny] .topup-btn::after {
+  content:'' !important; display:block !important; position:absolute; top:0; bottom:0; left:0; width:45%; z-index:-1; pointer-events:none;
+  background:linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.45) 50%, rgba(255,255,255,0) 100%);
+  transform:translateX(-120%) skewX(-18deg); animation:nyShine 3.6s ease-in-out infinite;
+}
+html[data-ny] .sheet-btn:disabled::after, html[data-ny] .sheet-btn[disabled]::after { animation:none !important; opacity:0; }
+html[data-ny] .sheet-btn:disabled { filter:saturate(0.5) brightness(0.85); }
+@keyframes nyShine { 0%, 55% { transform:translateX(-120%) skewX(-18deg); } 85%, 100% { transform:translateX(330%) skewX(-18deg); } }
+
+/* переключатели, табы, поля */
+html[data-ny] .seg-thumb, html[data-ny] .widget-tab-thumb {
+  background:linear-gradient(180deg, #F0505E, var(--ny-red2)) !important; border:1px solid rgba(var(--ny-gold-rgb),0.6) !important;
+}
+html[data-ny] .seg, html[data-ny] .widget-tab-switch { background:rgba(0,0,0,0.18) !important; border:1px solid var(--m-line) !important; }
+html[data-ny]:not([data-theme="dark"]) .seg, html[data-ny]:not([data-theme="dark"]) .widget-tab-switch { background:rgba(18,42,97,0.06) !important; }
+html[data-ny] .seg-btn.active, html[data-ny] .widget-tab-btn.active { color:#FFFFFF !important; }
+html[data-ny] .dep-tab.active, html[data-ny] .activity-chip.active, html[data-ny] .admin-tab.active {
+  background:linear-gradient(180deg, #F0505E, var(--ny-red2)) !important; color:#FFFFFF !important; border-color:rgba(var(--ny-gold-rgb),0.6) !important;
+}
+html[data-ny] .text-input {
+  background:rgba(0,0,0,0.20) !important; color:var(--m-text) !important; border:1px solid var(--m-line2) !important;
+}
+html[data-ny]:not([data-theme="dark"]) .text-input { background:#FFFFFF !important; }
+html[data-ny] .text-input:focus { border-color:var(--ny-gold) !important; box-shadow:0 0 0 3px rgba(var(--ny-gold-rgb),0.22) !important; outline:none; }
+html[data-ny] .quick-amount { border-color:var(--m-line2) !important; }
+
+/* ── 7. Нижнее меню: стекло, сугроб, золото ──────────────────────────────── */
+html[data-ny] .bottom-nav {
+  background:linear-gradient(180deg, rgba(var(--bg-rgb),0.80), rgba(var(--bg-rgb),0.92)) !important;
+  -webkit-backdrop-filter:blur(14px) saturate(1.2); backdrop-filter:blur(14px) saturate(1.2);
+  border:1px solid rgba(var(--ny-gold-rgb),0.50) !important;
+  box-shadow:0 12px 32px rgba(2,8,24,0.55), 0 0 20px rgba(var(--ny-gold-rgb),0.12) !important;
+  overflow:visible !important;
+}
+html[data-ny]:not([data-theme="dark"]) .bottom-nav { box-shadow:0 10px 26px rgba(18,42,97,0.18) !important; }
+html[data-ny] .bottom-nav::before {
+  content:''; position:absolute; left:18px; right:18px; top:-7px; height:12px; pointer-events:none; z-index:2;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath d='M0 10C10 4 20 3 32 6S52 1 66 5 88 2 100 6 122 1 136 5 160 2 172 6 190 3 200 9V12C180 14 160 11 140 13S100 14 80 12 40 14 20 12 0 13 0 12Z' fill='%23F4F8FF'/%3E%3C/svg%3E") no-repeat 0 0 / 100% 100%;
+  filter:drop-shadow(0 1px 1px rgba(10,30,80,0.25));
+}
+html[data-ny] .nav-item.active { background:linear-gradient(180deg, rgba(226,59,74,0.30), rgba(226,59,74,0.12)) !important; box-shadow:inset 0 0 0 1px rgba(var(--ny-gold-rgb),0.45); }
+html[data-ny] .nav-item.active .nav-label { color:var(--ny-price) !important; font-weight:700 !important; }
+html[data-ny] .nav-icon-img { filter:var(--icon-tint) !important; }
+
+/* ── 8. Окна, уведомления, состояния ─────────────────────────────────────── */
+html[data-ny] .sheet {
+  background:radial-gradient(100% 50% at 50% 0%, rgba(var(--ny-gold-rgb),0.12), rgba(var(--ny-gold-rgb),0) 70%), var(--m-surface) !important;
+  border-top:1.5px solid rgba(var(--ny-gold-rgb),0.65) !important; position:relative;
+  padding-bottom:calc(var(--safe-bottom) + 24px) !important;
+}
+html[data-ny] .sheet-handle { background:rgba(var(--ny-gold-rgb),0.55) !important; }
+html[data-ny] .sheet-title { color:var(--m-text) !important; }
+html[data-ny] .mini-modal, html[data-ny] .err-modal {
+  background:radial-gradient(100% 60% at 50% 0%, rgba(var(--ny-gold-rgb),0.14), rgba(var(--ny-gold-rgb),0) 70%), var(--m-surface) !important;
+  border:1px solid rgba(var(--ny-gold-rgb),0.55) !important; border-radius:22px !important;
+  box-shadow:0 24px 60px rgba(2,8,24,0.55), 0 0 24px rgba(var(--ny-gold-rgb),0.15) !important; position:relative;
+}
+html[data-ny] .sheet-overlay, html[data-ny] .mini-modal-overlay, html[data-ny] .err-overlay { background:var(--m-scrim) !important; }
+html[data-ny] .toast {
+  background:linear-gradient(180deg, #13307A, #0B1D47) !important; color:#FFFFFF !important;
+  border:1px solid rgba(var(--ny-gold-rgb),0.70) !important; border-radius:16px !important;
+  box-shadow:0 12px 30px rgba(2,8,24,0.5), 0 0 18px rgba(var(--ny-gold-rgb),0.22) !important;
+  padding-left:38px !important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23EBC56F' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7'/%3E%3C/svg%3E"), linear-gradient(180deg, #13307A, #0B1D47) !important;
+  background-repeat:no-repeat !important; background-position:14px 50%, 0 0 !important; background-size:16px 16px, 100% 100% !important;
+}
+html[data-ny] .err-icon { background:var(--c-danger-bg) !important; box-shadow:0 0 0 6px rgba(226,59,74,0.10), 0 0 22px rgba(226,59,74,0.30); }
+html[data-ny] .ban-screen { background:var(--ny-bg), var(--m-page) !important; }
+
+/* пустые состояния и загрузка */
+html[data-ny] .orders-empty-icon, html[data-ny] .steam-done-ico {
+  position:relative; width:84px; height:84px; margin:0 auto 16px !important; border-radius:50%; opacity:1 !important;
+  display:flex; align-items:center; justify-content:center; color:var(--ny-gold) !important;
+  background:radial-gradient(circle at 35% 30%, rgba(255,255,255,0.22), rgba(255,255,255,0.04) 60%), rgba(var(--ny-gold-rgb),0.10) !important;
+  border:1px solid rgba(var(--ny-gold-rgb),0.55); box-shadow:0 0 24px rgba(var(--ny-gold-rgb),0.20);
+}
+html[data-ny] .steam-done-ico { color:var(--c-success) !important; }
+html[data-ny] .orders-empty-icon::after, html[data-ny] .steam-done-ico::after {
+  content:''; position:absolute; inset:-14px; pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 112 112' fill='none' stroke='%23F4F8FF' stroke-width='1.6' stroke-linecap='round' opacity='.85'%3E%3Cpath d='M14 20v10M9 25h10M98 14v8M94 18h8M100 84v10M95 89h10M10 90v6M7 93h6'/%3E%3C/svg%3E") no-repeat 0 0 / 100% 100%;
+}
+html[data-ny] .orders-empty-title { color:var(--m-text) !important; }
+html[data-ny] .admin-empty, html[data-ny] .token-hist-empty, html[data-ny] .cp-empty { border-color:var(--m-line2) !important; }
+html[data-ny] .spinner, html[data-ny] .autopay-spinner {
+  border:none !important; border-radius:0 !important; width:36px !important; height:36px !important;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23EBC56F' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7'/%3E%3Cpath d='M12 2l-2.4 2.4M12 2l2.4 2.4M12 22l-2.4-2.4M12 22l2.4-2.4M3.3 7l3.3.9M3.3 7l.9-3.3M20.7 17l-3.3-.9M20.7 17l-.9 3.3M3.3 17l.9 3.3M3.3 17l3.3-.9M20.7 7l-.9-3.3M20.7 7l-3.3.9'/%3E%3C/svg%3E") no-repeat 50% 50% / contain !important;
+  filter:drop-shadow(0 0 6px rgba(var(--ny-gold-rgb),0.55));
+  animation:nySpin 1.8s linear infinite !important;
+}
+html[data-ny] .autopay-spinner { width:22px !important; height:22px !important; }
+@keyframes nySpin { to { transform:rotate(360deg); } }
+
+/* статусы и история */
+html[data-ny] .order-status.success, html[data-ny] .hist-status.success { box-shadow:inset 0 0 0 1px var(--c-success-line); }
+html[data-ny] .profile-avatar {
+  background:radial-gradient(circle at 35% 30%, #F0505E, var(--ny-red2)) !important;
+  border:2px solid var(--ny-gold) !important; box-shadow:0 0 0 4px rgba(var(--ny-gold-rgb),0.15), 0 0 22px rgba(var(--ny-gold-rgb),0.30) !important;
+}
+html[data-ny] .pa-icon { background:rgba(var(--ny-gold-rgb),0.12) !important; border:1px solid rgba(var(--ny-gold-rgb),0.35); }
+html[data-ny] .pa-icon-img { filter:var(--icon-tint) !important; }
+html[data-ny] .pa-arrow { color:var(--ny-price) !important; }
+
+/* экран игры (поверх приложения — свой ночной фон) */
+html[data-ny] .game-screen { background:var(--ny-bg), var(--m-page) !important; }
+html[data-ny] .gs-header {
+  background:linear-gradient(180deg, rgba(var(--bg-rgb),0.95), rgba(var(--bg-rgb),0.82)) !important;
+  border-bottom:1px solid rgba(var(--ny-gold-rgb),0.35) !important; padding-top:calc(env(safe-area-inset-top, 0px) + 10px) !important;
+}
+html[data-ny] .gs-back { border:1px solid rgba(var(--ny-gold-rgb),0.45) !important; }
+
+/* переключатель эффектов в профиле */
+.ny-fx-switch { flex:0 0 auto; margin-left:auto; width:42px; height:24px; border-radius:999px; position:relative;
+  background:rgba(127,140,180,0.35); border:1px solid var(--m-line2); transition:background-color .2s ease; }
+.ny-fx-switch::after { content:''; position:absolute; top:2px; left:2px; width:18px; height:18px; border-radius:50%; background:#FFFFFF;
+  box-shadow:0 1px 3px rgba(0,0,0,0.3); transition:transform .2s ease; }
+.ny-fx-switch.on { background:var(--ny-pine); border-color:rgba(var(--ny-gold-rgb),0.6); }
+.ny-fx-switch.on::after { transform:translateX(18px); }
+
+/* ── 9. Появление блоков и переходы ───────────────────────────────────────── */
+html[data-ny] .page.active { animation:nyPageIn .42s cubic-bezier(.2,.8,.2,1) both !important; }
+html[data-ny] .page.active > * { animation:nyRise .55s cubic-bezier(.2,.8,.2,1) both; }
+html[data-ny] .page.active > *:nth-child(2) { animation-delay:.04s; }
+html[data-ny] .page.active > *:nth-child(3) { animation-delay:.08s; }
+html[data-ny] .page.active > *:nth-child(4) { animation-delay:.12s; }
+html[data-ny] .page.active > *:nth-child(5) { animation-delay:.16s; }
+html[data-ny] .page.active > *:nth-child(6) { animation-delay:.20s; }
+html[data-ny] .page.active > *:nth-child(n+7) { animation-delay:.24s; }
+html[data-ny] .page.active > .header { animation:none; }
+html[data-ny] .ny-reveal { animation:nyRise .45s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes nyPageIn { from { opacity:0; } to { opacity:1; } }
+@keyframes nyRise { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
+
+/* искры при нажатии */
+.ny-spark { position:absolute; width:6px; height:6px; margin:-3px 0 0 -3px; border-radius:50%; background:var(--c);
+  box-shadow:0 0 6px 1px var(--c); animation:nySpark .7s cubic-bezier(.15,.7,.3,1) forwards; }
+@keyframes nySpark { 0% { transform:translate(0,0) scale(1); opacity:1; } 100% { transform:translate(var(--x),var(--y)) scale(0.2); opacity:0; } }
+
+/* ── 10. Без движения: кнопка «Эффекты» и prefers-reduced-motion ─────────── */
+html[data-ny][data-ny-fx="off"] .ny-bulb, html[data-ny][data-ny-fx="off"] .ny-tree *,
+html[data-ny][data-ny-fx="off"] .page.active, html[data-ny][data-ny-fx="off"] .page.active > *,
+html[data-ny][data-ny-fx="off"] .ny-reveal, html[data-ny][data-ny-fx="off"] .sheet-btn::after, html[data-ny][data-ny-fx="off"] .prod-card-btn::after, html[data-ny][data-ny-fx="off"] .token-card-btn::after, html[data-ny][data-ny-fx="off"] .star-balance-btn::after, html[data-ny][data-ny-fx="off"] .topup-btn::after { animation:none !important; }
+html[data-ny][data-ny-fx="off"] .spinner, html[data-ny][data-ny-fx="off"] .autopay-spinner { animation:nySpin 1.8s linear infinite !important; }
+@media (prefers-reduced-motion: reduce) {
+  html[data-ny] .ny-bulb, html[data-ny] .ny-tree *, html[data-ny] .page.active, html[data-ny] .page.active > *,
+  html[data-ny] .ny-reveal, html[data-ny] .sheet-btn::after, html[data-ny] .prod-card-btn::after, html[data-ny] .token-card-btn::after, html[data-ny] .star-balance-btn::after, html[data-ny] .topup-btn::after { animation:none !important; }
+  html[data-ny] .spinner, html[data-ny] .autopay-spinner { animation:nySpin 3s linear infinite !important; }
+}
