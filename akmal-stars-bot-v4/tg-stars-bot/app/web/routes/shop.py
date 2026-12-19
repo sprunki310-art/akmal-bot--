@@ -66,6 +66,8 @@ def api_buy_stars():
         update_balance(user_id, cost)
         mark_transaction_status(user_id, "buy_stars", "pending", "failed")
         add_transaction(user_id, cost, "refund", "success", "Возврат: ошибка авторизации Fragment")
+        notify_fragment_failure("auth_failed", "Не удалось войти в Fragment API (ключ, телефон, фраза или прокси) — подробности в логе",
+                                f"Покупка {quantity} Stars для @{target_username} (user {user_id})")
         return jsonify({"error": "fragment_auth_failed", "balance": balance}), 502
 
     success, err_msg = send_stars(token, target_username, quantity)
@@ -141,6 +143,8 @@ def api_buy_premium():
         update_balance(user_id, cost)
         mark_transaction_status(user_id, "buy_premium", "pending", "failed")
         add_transaction(user_id, cost, "refund", "success", "Возврат: ошибка авторизации Fragment")
+        notify_fragment_failure("auth_failed", "Не удалось войти в Fragment API (ключ, телефон, фраза или прокси) — подробности в логе",
+                                f"Premium {months} мес. для @{target_username} (user {user_id})")
         return jsonify({"error": "fragment_auth_failed", "balance": balance}), 502
 
     success, err_msg = send_premium(token, target_username, months)

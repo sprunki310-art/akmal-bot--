@@ -30,23 +30,35 @@ def _post(url, **kwargs):
     proxies = get_proxies()
     try:
         return requests.post(url, proxies=proxies, **kwargs)
-    except (requests.exceptions.ProxyError, requests.exceptions.ConnectTimeout) as e:
+    except (requests.exceptions.ProxyError, requests.exceptions.ConnectTimeout, requests.exceptions.SSLError) as e:
         if proxies and FRAGMENT_PROXY_FALLBACK_DIRECT:
             logger.warning(f"⚠️ Прокси недоступен ({type(e).__name__}), пробую напрямую...")
             return requests.post(url, proxies=None, **kwargs)
         raise
 
 
+def _db():
+    return sqlite3.connect(DB_NAME, timeout=30)
+
+
+def _json(res):
+    """Тело ответа как dict; HTML/пустой ответ (502 от прокси, Cloudflare) не роняет обработку."""
+    try:
+        data = res.json()
+        return data if isinstance(data, dict) else {"data": data}
+    except ValueError:
+        return {}
+
+
 def load_fragment_token():
     """Загружает токен из БД."""
     try:
-        conn = sqlite3.connect(DB_NAME)
-        cursor = conn.cursor()
-        cursor.execute("SELECT value FROM settings WHERE key = 'fragment_token'")
-        res = cursor.fetchone()
-        conn.close()
-        if res:
-            logger.info("✅ Токен Fragment загружен из БД.")
+        conn = _db()
+        try:
+            res = conn.execute("SELECT value FROM settings WHERE key = 'fragment_token'").fetchone()
+        finally:
+            conn.close()
+        if res and res[0]:
             return res[0]
     except Exception as e:
         logger.error(f"❌ Ошибка чтения токена из БД: {e}")
@@ -56,17 +68,28 @@ def load_fragment_token():
 def save_fragment_token(token):
     """Сохраняет токен в БД."""
     try:
-        conn = sqlite3.connect(DB_NAME)
-        cursor = conn.cursor()
-        cursor.execute(
-            "INSERT OR REPLACE INTO settings (key, value) VALUES ('fragment_token', ?)",
-            (token,)
-        )
-        conn.commit()
-        conn.close()
+        conn = _db()
+        try:
+            conn.execute("INSERT OR REPLACE INTO settings (key, value) VALUES ('fragment_token', ?)", (token,))
+            conn.commit()
+        finally:
+            conn.close()
         logger.info("✅ Токен Fragment сохранён в БД.")
     except Exception as e:
         logger.error(f"❌ Ошибка сохранения токена в БД: {e}")
+
+
+def clear_fragment_token():
+    """Удаляет протухший токен, чтобы следующий запрос авторизовался заново, а не повторял ту же ошибку."""
+    try:
+        conn = _db()
+        try:
+            conn.execute("DELETE FROM settings WHERE key = 'fragment_token'")
+            conn.commit()
+        finally:
+            conn.close()
+    except Exception as e:
+        logger.error(f"❌ Ошибка удаления токена из БД: {e}")
 
 
 def authenticate_fragment():
@@ -75,12 +98,12 @@ def authenticate_fragment():
         return None
 
     try:
-        mnemonics_list = FRAGMENT_MNEMONICS.strip().split()
         payload = {
-            "api_key": FRAGMENT_API_KEY,
-            "phone_number": FRAGMENT_PHONE,
-            "mnemonics": mnemonics_list,
-            "version": "V4R2"
+            "api_key": FRAGMENT_API_KEY.strip(),
+            "phone_number": FRAGMENT_PHONE.strip(),
+            # фраза могла быть вставлена через запятые, кавычки или переносы строк
+            "mnemonics": FRAGMENT_MNEMONICS.replace(",", " ").replace('"', " ").replace("'", " ").split(),
+            "version": "V4R2",
         }
 
         logger.info("🔐 Авторизация в Fragment API...")
@@ -88,131 +111,95 @@ def authenticate_fragment():
         res = None
         for attempt in range(3):
             try:
-                res = _post(
-                    f"{FRAGMENT_API_URL}/auth/authenticate/",
-                    json=payload,
-                    timeout=(10, 60)
-                )
+                res = _post(f"{FRAGMENT_API_URL}/auth/authenticate/", json=payload, timeout=(10, 60))
                 break
             except (requests.exceptions.Timeout, requests.exceptions.ConnectionError):
                 logger.warning(f"⚠️ Таймаут авторизации, попытка {attempt + 1}/3...")
-                time.sleep(5)
+                if attempt < 2:
+                    time.sleep(5)
 
         if res is None:
             logger.error("❌ Все 3 попытки авторизации завершились таймаутом")
             return None
 
-        if res.status_code == 200:
-            token = res.json().get("token")
+        if res.status_code in (200, 201):
+            token = _json(res).get("token")
             if token:
                 save_fragment_token(token)
                 logger.info("✅ Авторизация Fragment успешна.")
                 return token
-            else:
-                logger.error(f"❌ Токен не получен. Ответ: {res.json()}")
-                return None
-        else:
-            logger.error(f"❌ Ошибка авторизации Fragment: {res.status_code} — {res.text}")
+            logger.error(f"❌ Токен не получен. Ответ: {res.text[:500]}")
             return None
+        logger.error(f"❌ Ошибка авторизации Fragment: {res.status_code} — {res.text[:500]}")
+        return None
 
     except Exception as e:
         logger.error(f"❌ Исключение при авторизации Fragment: {e}")
         return None
 
 
-def send_stars(token, username, quantity):
+_TOKEN_ERROR_MARKERS = ("token", "jwt", "unauthorized", "not authenticated", "credentials", "signature")
+
+
+def _is_token_error(res):
+    """Протухший/чужой токен: Fragment отвечает не только 401, но и 403 / 400 с текстом про токен."""
+    if res.status_code == 401:
+        return True
+    if res.status_code in (400, 403):
+        return any(m in res.text.lower() for m in _TOKEN_ERROR_MARKERS)
+    return False
+
+
+def _send_order(token, path, payload, what):
+    """Общий код заказа Stars/Premium: одна переавторизация при ошибке токена, понятные ошибки сети."""
     for attempt in range(2):
         try:
-            headers = {
-                "Authorization": f"JWT {token}",
-                "Content-Type": "application/json"
-            }
-            payload = {
-                "username": username.lstrip("@"),
-                "quantity": int(quantity),
-                "show_sender": False
-            }
-
-            logger.info(f"🌟 Отправка {quantity} ⭐ → @{username} (попытка {attempt + 1})")
-            res = _post(
-                f"{FRAGMENT_API_URL}/order/stars/",
-                json=payload,
-                headers=headers,
-                timeout=(10, 60)
-            )
-
-            if res.status_code == 200:
-                logger.info(f"✅ Звёзды успешно отправлены @{username}")
-                return True, "Успешно"
-
-            elif res.status_code == 401 and attempt == 0:
-                logger.warning("⚠️ Токен истёк, переавторизация...")
+            if not token:
                 token = authenticate_fragment()
                 if not token:
                     return False, "Ошибка авторизации Fragment"
+            headers = {"Authorization": f"JWT {token}", "Content-Type": "application/json"}
+            logger.info(f"➡️ Fragment {what} → @{payload['username']} (попытка {attempt + 1})")
+            res = _post(f"{FRAGMENT_API_URL}{path}", json=payload, headers=headers, timeout=(10, 60))
+
+            if res.status_code in (200, 201):
+                body = _json(res)
+                if body.get("success") is False or body.get("ok") is False:
+                    err = body.get("error") or body.get("message") or res.text
+                    logger.error(f"❌ Fragment отклонил {what}: {str(err)[:500]}")
+                    return False, str(err)
+                logger.info(f"✅ Fragment {what} → @{payload['username']} выполнен")
+                return True, "Успешно"
+
+            if _is_token_error(res) and attempt == 0:
+                logger.warning(f"⚠️ Токен Fragment недействителен ({res.status_code}), переавторизация...")
+                clear_fragment_token()
+                token = None
                 continue
 
-            else:
-                logger.error(f"❌ Ошибка отправки звёзд: {res.status_code} — {res.text}")
-                return False, res.text
+            logger.error(f"❌ Ошибка Fragment {what}: {res.status_code} — {res.text[:500]}")
+            if _is_token_error(res):
+                clear_fragment_token()
+            return False, res.text or f"HTTP {res.status_code}"
 
         except requests.exceptions.Timeout:
-            logger.error("❌ Таймаут при отправке звёзд")
+            logger.error(f"❌ Таймаут Fragment {what}")
             return False, "Таймаут запроса"
         except requests.exceptions.ConnectionError as e:
             logger.error(f"❌ Нет соединения с Fragment API: {e}")
             return False, FRIENDLY_NET_ERROR
         except Exception as e:
-            logger.error(f"❌ Исключение при отправке звёзд: {e}")
+            logger.error(f"❌ Исключение Fragment {what}: {e}")
             return False, str(e)
 
-    return False, "Не удалось отправить звёзды"
+    return False, "Ошибка авторизации Fragment"
+
+
+def send_stars(token, username, quantity):
+    payload = {"username": username.strip().lstrip("@"), "quantity": int(quantity), "show_sender": False}
+    return _send_order(token, "/order/stars/", payload, f"{int(quantity)} Stars")
 
 
 def send_premium(token, username, months):
-    for attempt in range(2):
-        try:
-            headers = {
-                "Authorization": f"JWT {token}",
-                "Content-Type": "application/json"
-            }
-            payload = {
-                "username": username.lstrip("@"),
-                "months": int(months),
-                "show_sender": False
-            }
-
-            logger.info(f"👑 Отправка Premium {months}м → @{username} (попытка {attempt + 1})")
-            res = _post(
-                f"{FRAGMENT_API_URL}/order/premium/",
-                json=payload,
-                headers=headers,
-                timeout=(10, 60)
-            )
-
-            if res.status_code == 200:
-                logger.info(f"✅ Premium успешно отправлен @{username}")
-                return True, "Успешно"
-
-            elif res.status_code == 401 and attempt == 0:
-                logger.warning("⚠️ Токен истёк, переавторизация...")
-                token = authenticate_fragment()
-                if not token:
-                    return False, "Ошибка авторизации Fragment"
-                continue
-
-            else:
-                logger.error(f"❌ Ошибка отправки Premium: {res.status_code} — {res.text}")
-                return False, res.text
-
-        except requests.exceptions.Timeout:
-            logger.error("❌ Таймаут при отправке Premium")
-            return False, "Таймаут запроса"
-        except requests.exceptions.ConnectionError as e:
-            logger.error(f"❌ Нет соединения с Fragment API: {e}")
-            return False, FRIENDLY_NET_ERROR
-        except Exception as e:
-            logger.error(f"❌ Исключение при отправке Premium: {e}")
-            return False, str(e)
-
-    return False, "Не удалось отправить Premium"
+    payload = {"username": username.strip().lstrip("@"), "months": int(months), "show_sender": False}
+    return _send_order(token, "/order/premium/", payload, f"Premium {int(months)} мес.")
