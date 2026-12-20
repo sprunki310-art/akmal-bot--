@@ -77,6 +77,21 @@ class FragmentTests(unittest.TestCase):
         self.assertFalse(ok)
         self.assertEqual(fragment.load_fragment_token(), "T")
 
+    def test_new_api_key_ignores_old_token(self):
+        fragment.save_fragment_token("OLD")
+        self.assertEqual(fragment.load_fragment_token(), "OLD")
+        with mock.patch.object(fragment, "FRAGMENT_API_KEY", "new-key"):
+            self.assertIsNone(fragment.load_fragment_token())
+            with mock.patch.object(fragment, "_post", lambda url, **kw: Resp(200, {"token": "NEW"})):
+                self.assertEqual(fragment.authenticate_fragment(), "NEW")
+            self.assertEqual(fragment.load_fragment_token(), "NEW")
+
+    def test_legacy_token_without_fingerprint_is_not_used(self):
+        conn = fragment._db()
+        conn.execute("INSERT OR REPLACE INTO settings (key, value) VALUES ('fragment_token', 'LEGACY')")
+        conn.commit(); conn.close()
+        self.assertIsNone(fragment.load_fragment_token())
+
 
 if __name__ == "__main__":
     unittest.main()
