@@ -2,6 +2,7 @@
 Fragment API — HTTP версия с прокси и сохранением токена в БД
 """
 
+import hashlib
 import os
 import time
 import requests
@@ -50,27 +51,40 @@ def _json(res):
         return {}
 
 
+def _key_fingerprint():
+    """Отпечаток текущих учётных данных: токен, полученный со старым ключом/телефоном, после замены не используется."""
+    raw = f"{(FRAGMENT_API_KEY or '').strip()}|{(FRAGMENT_PHONE or '').strip()}"
+    return hashlib.sha256(raw.encode()).hexdigest()[:16]
+
+
 def load_fragment_token():
-    """Загружает токен из БД."""
+    """Загружает токен из БД, только если он получен с теми же FRAGMENT_API_KEY / FRAGMENT_PHONE."""
     try:
         conn = _db()
         try:
-            res = conn.execute("SELECT value FROM settings WHERE key = 'fragment_token'").fetchone()
+            rows = dict(conn.execute(
+                "SELECT key, value FROM settings WHERE key IN ('fragment_token', 'fragment_token_key')").fetchall())
         finally:
             conn.close()
-        if res and res[0]:
-            return res[0]
+        token = rows.get("fragment_token")
+        if not token:
+            return None
+        if rows.get("fragment_token_key") != _key_fingerprint():
+            logger.info("🔁 Ключ Fragment изменился — старый токен не используется, нужна новая авторизация.")
+            return None
+        return token
     except Exception as e:
         logger.error(f"❌ Ошибка чтения токена из БД: {e}")
     return None
 
 
 def save_fragment_token(token):
-    """Сохраняет токен в БД."""
+    """Сохраняет токен в БД вместе с отпечатком ключа, которым он получен."""
     try:
         conn = _db()
         try:
             conn.execute("INSERT OR REPLACE INTO settings (key, value) VALUES ('fragment_token', ?)", (token,))
+            conn.execute("INSERT OR REPLACE INTO settings (key, value) VALUES ('fragment_token_key', ?)", (_key_fingerprint(),))
             conn.commit()
         finally:
             conn.close()
@@ -84,7 +98,7 @@ def clear_fragment_token():
     try:
         conn = _db()
         try:
-            conn.execute("DELETE FROM settings WHERE key = 'fragment_token'")
+            conn.execute("DELETE FROM settings WHERE key IN ('fragment_token', 'fragment_token_key')")
             conn.commit()
         finally:
             conn.close()
